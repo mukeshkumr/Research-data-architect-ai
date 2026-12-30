@@ -55,7 +55,7 @@ The frontend is built with Streamlit, offering a clean and intuitive user interf
 
 1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/Crashlar/Research-data-architect-ai.git
+    git clone https://github.com/mukeshkumr/Research-data-architect-ai.git
     cd Research-data-architect-ai
     ```
 
