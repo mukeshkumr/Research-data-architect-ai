@@ -1,121 +1,169 @@
-# Multi-Agent Enterprise Research Data Architect
 
-![Demo](database/image.png)
-> next
-![Demo](database/image2.png)
+# Research Data Architect AI
 
-## 📖 Overview
+An AI-powered research assistant built with Python, LangGraph, LangChain, and Google Gemini. It combines intelligent tool calling, PDF-based Retrieval-Augmented Generation (RAG), natural-language-to-SQL, and persistent conversation checkpoints in an interactive Streamlit application.
 
-The Multi-Agent Enterprise Research Data Architect is a sophisticated chatbot designed to streamline enterprise-level data research. It leverages a powerful multi-agent system built with LangGraph and Google's Gemini models to provide intelligent, context-aware responses to complex queries.
+## Overview
 
-This application allows users to chat with an AI assistant that can access a variety of tools, including web search, a calculator, stock price lookups, and a SQL database interface. Its core feature is the ability to ingest and analyze PDF documents, enabling deep, document-specific Q&A through Retrieval-Augmented Generation (RAG).
+Research Data Architect AI is designed to help users research topics, retrieve information from uploaded PDF documents, query structured databases, and perform calculations through an AI-powered conversational interface.
 
-The frontend is built with Streamlit, offering a clean and intuitive user interface for interacting with the AI, managing chat sessions, and uploading documents.
+The application uses LangGraph to orchestrate an LLM-powered agent that can select and execute different tools based on the user's query.
 
-## ✨ Features
+## Key Features
 
-- **Conversational AI:** Engage in natural, context-aware conversations with a Gemini-powered AI.
-- **Multi-Tool Agent:** The AI can autonomously use a suite of tools to answer questions:
-    - **Web Search:** Access up-to-date information using DuckDuckGo and Wikipedia.
-    - **Financial Data:** Get real-time stock prices.
-    - **Calculations:** Perform mathematical calculations.
-    - **Database Queries:** Interact with a SQL database.
-- **Retrieval-Augmented Generation (RAG):**
-    - Upload PDF documents for in-depth analysis.
-    - The AI can read and understand the content of your documents to provide precise answers.
-- **Chat Management:**
-    - Conversations are organized into distinct threads.
-    - View and revisit past conversations.
-- **Persistent Memory:** Chat history is saved, allowing you to pick up where you left off.
+- **AI Research Agent:** Uses Google Gemini and LangGraph to understand user queries and decide which tools to invoke.
+- **Web Search:** Retrieves information using DuckDuckGo search.
+- **Wikipedia Integration:** Searches Wikipedia for relevant information.
+- **Stock Price Lookup:** Retrieves stock market information using the Alpha Vantage API.
+- **Calculator:** Performs arithmetic operations including addition, subtraction, multiplication, and division.
+- **PDF-Based RAG:** Uploads PDF documents, extracts their content, and retrieves relevant information to answer questions.
+- **Vector Search:** Uses FAISS and Google Gemini embeddings for similarity-based document retrieval.
+- **Natural Language to SQL:** Converts natural-language questions into SQL queries and executes them against a SQLite database.
+- **Conversation Checkpointing:** Uses LangGraph SQLite checkpointing to maintain conversation state across sessions.
+- **Interactive Interface:** Provides a Streamlit interface for chatting, uploading documents, and accessing previous conversations.
 
-## 🛠️ Technology Stack
+## System Architecture
 
-- **Frontend:**
-    - Streamlit
-- **Backend:**
-    - Python
-- **AI & Machine Learning:**
-    - **LLM:** Google Gemini 2.5 Flash Lite
-    - **Embeddings:** Google Gemini Embedding 001
-    - **Frameworks:** LangChain, LangGraph
-    - **Vector Store:** FAISS (Facebook AI Similarity Search)
-- **Database:**
-    - SQLite (for chat history checkpointing)
-- **Development & Tooling:**
-    - Git
+The application follows a tool-calling workflow:
 
-## 🚀 Getting Started
+1. The user submits a question through the Streamlit interface.
+2. The question is passed to the LangGraph chatbot.
+3. Google Gemini processes the query and determines whether a tool is required.
+4. LangGraph routes the request to the appropriate tool.
+5. The selected tool executes the operation and returns its result.
+6. The LLM processes the tool output and generates a response.
+7. Conversation state is stored using SQLite checkpointing.
+
+## RAG Pipeline
+
+The PDF question-answering workflow follows these steps:
+
+1. **Document Upload:** Users upload a PDF through the Streamlit interface.
+2. **Text Extraction:** PyPDFLoader extracts text from the uploaded document.
+3. **Text Splitting:** RecursiveCharacterTextSplitter divides the document into chunks of 1,000 characters with 200 characters of overlap.
+4. **Embedding Generation:** Google Gemini Embedding 001 generates vector embeddings for document chunks.
+5. **Vector Storage:** FAISS stores the embeddings for similarity-based retrieval.
+6. **Information Retrieval:** The retriever fetches the top four relevant chunks for a user's question.
+7. **Response Generation:** Retrieved context is returned to the Gemini-powered agent to support its answer.
+
+**Note:** The current implementation keeps PDF retrievers in application memory. They are not persisted across application restarts.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| LLM | Google Gemini 2.5 Flash Lite |
+| Agent Orchestration | LangGraph, LangChain |
+| Embedding Model | Google Gemini Embedding 001 |
+| RAG and Vector Search | FAISS, PyPDFLoader |
+| Text Processing | RecursiveCharacterTextSplitter |
+| Database | SQLite |
+| User Interface | Streamlit |
+| Web Search | DuckDuckGo |
+| Knowledge Search | Wikipedia |
+| Stock Market Data | Alpha Vantage API |
+| Environment Management | Python dotenv |
+
+## Project Structure
+
+```text
+Research-data-architect-ai/
+│
+├── backend/
+│   ├── backend.py
+│   └── my_tools/
+│       ├── builtintools.py
+│       ├── custom_tools.py
+│       ├── databasetool.py
+│       └── rag.py
+│
+├── database/
+│   ├── create_database.py
+│   ├── company.db
+│   ├── image.png
+│   └── image2.png
+│
+├── experiment.ipynb
+├── streamlit_app.py
+├── requirements.txt
+├── .env
+└── README.md
+```
+
+## Installation and Setup
 
 ### Prerequisites
 
 - Python 3.11
-- An environment with the required packages installed.
+- Git
+- Google Gemini API key
+- Alpha Vantage API key (for stock price functionality)
 
-### Installation
+### 1. Clone the Repository
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/mukeshkumr/Research-data-architect-ai.git
-    cd Research-data-architect-ai
-    ```
+```bash
+git clone https://github.com/mukeshkumr/Research-data-architect-ai.git
 
-2.  **Create and activate a virtual environment:**
-    ```bash
-    python -m venv venv
-    source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
-    ```
-
-3.  **Install the dependencies:**
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-4.  **Set up your environment variables:**
-    - Create a `.env` file in the root directory.
-    - Add your Google API key to the `.env` file:
-      ```
-      GOOGLE_API_KEY="your-google-api-key"
-      ```
-
-### Running the Application
-
-1.  **Create the database (if needed):**
-    ```bash
-    python database/create_database.py
-    ```
-
-2.  **Launch the Streamlit app:**
-    ```bash
-    streamlit run streamlit_app.py
-    ```
-
-3.  Open your web browser and navigate to the URL provided by Streamlit (usually `http://localhost:8501`).
-
-## 📜 License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-## ⚠️ Disclaimer
-
-This software is provided "as is", without warranty of any kind, express or implied. The developers assume no liability for any damages or losses resulting from the use of this software. It is intended for educational and research purposes only.
-
-## 📂 Project Structure
-
+cd Research-data-architect-ai
 ```
-.
-├── .gitignore
-├── backend
-│   ├── backend.py          # Core          LangGraph agent logic
-│   └── my_tools
-│       ├── builtintools.py   # DuckDuckGo, Wikipedia tools
-│       ├── custom_tools.py   # Calculator, Stock Price tools
-│       ├── databasetool.py   # SQL database tool
-│       └── rag.py            # RAG implementation
-├── database
-│   ├── create_database.py  # Script to initialize the database
-│   └── image.png           # Demo image
-├── experiment.ipynb        # Jupyter notebook for experimentation
-├── requirements.txt        # Project dependencies
-├── streamlit_app.py        # Main Streamlit application
-└── venv/                   # Virtual environment
+
+### 2. Create a Virtual Environment
+
+**Windows:**
+
+```bash
+python -m venv venv
+
+venv\Scripts\activate
 ```
+
+**macOS / Linux:**
+
+```bash
+python -m venv venv
+
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env` file in the root directory.
+
+Add your API keys:
+
+```env
+GOOGLE_API_KEY=your_google_gemini_api_key
+STOCK_KEY=your_alpha_vantage_api_key
+```
+
+Keep your API keys private. Never upload your `.env` file or expose API credentials publicly.
+
+### 5. Run the Application
+
+Start the Streamlit application:
+
+```bash
+streamlit run streamlit_app.py
+```
+
+Open the local URL displayed in your terminal to access the application.
+
+## Future Improvements
+
+- Persistent FAISS vector storage across application restarts.
+- Improved document management and retrieval for multiple conversation threads.
+- Better error handling and API failure recovery.
+- Enhanced SQL query validation and database security.
+- Agent evaluation, tracing, and performance monitoring.
+- Improved user interface and document management capabilities.
+
+## License
+
+This project is licensed under the MIT License.
